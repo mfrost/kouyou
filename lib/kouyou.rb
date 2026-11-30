@@ -39,3 +39,7 @@ module Kouyou
     def html_safe? = true
   end
 end
+
+require_relative "kouyou/element"
+require_relative "kouyou/html"
+require_relative "kouyou/renderer/html"

@@ -14,7 +14,7 @@ module Kouyou
     # true, such as Rails' `ActiveSupport::SafeBuffer`: it was escaped when it
     # was built, and escaping it again would show the entities as text.
     class HTML
-      # @param node [Element, String, Symbol, Numeric, SafeString, Array, nil]
+      # @param node [Node, String, Symbol, Numeric, SafeString, Array, nil]
       # @return [String] the HTML
       # @raise [Kouyou::ArgumentError] for a node it can't render
       #
@@ -40,6 +40,8 @@ module Kouyou
         when Array then node.each { |child| visit(child) }
         when nil then nil
         when SafeString then @html << node.to_s
+        # Last: Node is a module, so matching it walks the ancestors.
+        when Node then visit(node.children)
         else raise Kouyou::ArgumentError, "can't render #{node.inspect}"
         end
       end

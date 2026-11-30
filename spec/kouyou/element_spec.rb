@@ -3,6 +3,22 @@
 RSpec.describe Kouyou::Element do
   subject(:element) { Kouyou::HTML::Div.new }
 
+  it { is_expected.to be_a(Kouyou::Node) }
+
+  describe "#root" do
+    it "is the element itself" do
+      expect(element.root).to be(element)
+    end
+  end
+
+  describe "#to_html" do
+    subject(:element) { Kouyou::HTML::Div.new(id: "x")["Hi"] }
+
+    it "renders the element" do
+      expect(element.to_html).to eq('<div id="x">Hi</div>')
+    end
+  end
+
   describe ".new" do
     context "without arguments" do
       it "has no attributes" do

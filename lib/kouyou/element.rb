@@ -4,9 +4,14 @@ module Kouyou
   # An HTML element in the tree. Each tag has its own subclass in
   # {Kouyou::HTML}, which supplies the tag.
   #
+  # An element is a {Node} whose children are whatever it was given, and it
+  # is its own root.
+  #
   # @example
   #   Kouyou::HTML::Div.new(class: "card")[Kouyou::HTML::H1.new["Hi"]]
   class Element
+    include Node
+
     # @return [Attributes] the attributes written into the opening tag
     attr_reader :attributes
 
@@ -44,6 +49,9 @@ module Kouyou
       self.children = children
       self
     end
+
+    # @return [self]
+    def root = self
   end
 
   # An element that can't have children, such as <br> or <input>. Renderers

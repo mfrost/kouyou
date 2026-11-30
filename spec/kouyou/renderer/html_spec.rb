@@ -89,6 +89,38 @@ RSpec.describe Kouyou::Renderer::HTML do
       it("renders them flat") { is_expected.to eq("abc") }
     end
 
+    context "with a component" do
+      let(:component_class) do
+        Class.new do
+          include Kouyou::Node
+
+          def children = Kouyou::HTML::H1.new["Hi"]
+        end
+      end
+      let(:node) { Kouyou::HTML::Header.new[component_class.new] }
+
+      it("renders what it builds in its place") { is_expected.to eq("<header><h1>Hi</h1></header>") }
+    end
+
+    context "with a component that builds several nodes" do
+      let(:component_class) do
+        Class.new do
+          include Kouyou::Node
+
+          def children = [Kouyou::HTML::Dt.new["Term"], Kouyou::HTML::Dd.new["Definition"]]
+        end
+      end
+      let(:node) { Kouyou::HTML::Dl.new[component_class.new] }
+
+      it("renders them in order") { is_expected.to eq("<dl><dt>Term</dt><dd>Definition</dd></dl>") }
+    end
+
+    context "with a component that builds nothing" do
+      let(:node) { Kouyou::HTML::P.new[Class.new { include Kouyou::Node }.new] }
+
+      it("renders nothing in its place") { is_expected.to eq("<p></p>") }
+    end
+
     context "with a value it can't render" do
       let(:node) { Kouyou::HTML::P.new[Object.new] }
 

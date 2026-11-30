@@ -56,3 +56,50 @@ RSpec.describe Kouyou::Component do
     end
   end
 end
+
+RSpec.describe Kouyou::Component, "#[]" do
+  subject(:card) { Fixtures::Card.new(title: "One") }
+
+  it "returns the component" do
+    expect(card["Body"]).to be(card)
+  end
+
+  context "with content" do
+    it "places it where the component's children say" do
+      card[Kouyou::HTML::P.new["Body"], "fin"]
+
+      expect(card.to_html).to eq('<article class="card"><h2>One</h2><p>Body</p>fin</article>')
+    end
+  end
+
+  context "with content given twice" do
+    it "keeps the second" do
+      card["First"]["Second"]
+
+      expect(card.to_html).to eq('<article class="card"><h2>One</h2>Second</article>')
+    end
+  end
+
+  context "with content given after a render" do
+    it "renders it next time" do
+      card.to_html
+      card["Body"]
+
+      expect(card.to_html).to eq('<article class="card"><h2>One</h2>Body</article>')
+    end
+  end
+
+  context "without content" do
+    it "places nothing" do
+      expect(card.to_html).to eq('<article class="card"><h2>One</h2></article>')
+    end
+  end
+
+  context "for a component without children of its own" do
+    subject(:card) { Class.new { include Kouyou::Component }.new }
+
+    it "renders the content" do
+      expect(card["Hi"].to_html).to eq("Hi")
+    end
+  end
+end

@@ -12,8 +12,11 @@ module Kouyou
     include Enumerable
 
     # @param attributes [Hash{String, Symbol => Object}]
-    # @raise [Kouyou::ArgumentError] for an attribute {Attribute} refuses
+    # @raise [Kouyou::ArgumentError] for anything but a Hash, and for an
+    #   attribute {Attribute} refuses
     def initialize(attributes)
+      raise Kouyou::ArgumentError, "attributes must be a Hash, got #{attributes.inspect}" unless attributes.is_a?(Hash)
+
       @attributes = {}
       attributes.each do |name, value|
         attribute = Attribute.new(name, value)

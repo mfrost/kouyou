@@ -4,7 +4,8 @@ module Kouyou
   # The tree protocol, as in the DOM: a node has children, a root, and
   # renders to HTML. An {Element}'s children are what it was given. A
   # component is an ordinary object that includes Node and defines
-  # `children` to build its part of the tree from its own state.
+  # `children` to build its part of the tree from its own state; most
+  # include {Component}, which adds the HTML vocabulary.
   #
   # The subtree isn't kept. It's built whenever something reads it (once per
   # render), so state changed through the component's own methods shows in

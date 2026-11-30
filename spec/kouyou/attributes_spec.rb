@@ -16,6 +16,14 @@ RSpec.describe Kouyou::Attributes do
       end
     end
 
+    context "with something other than a Hash" do
+      let(:given) { ["Hi"] }
+
+      it "raises Kouyou::ArgumentError" do
+        expect { attributes }.to raise_error(Kouyou::ArgumentError, 'attributes must be a Hash, got ["Hi"]')
+      end
+    end
+
     context "with an attribute Attribute refuses" do
       let(:given) { { "x onload" => "y" } }
 

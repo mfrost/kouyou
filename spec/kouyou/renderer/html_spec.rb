@@ -16,6 +16,12 @@ RSpec.describe Kouyou::Renderer::HTML do
       it("writes them after the tag") { is_expected.to eq('<div id="x" data-open></div>') }
     end
 
+    context "with a void element" do
+      let(:node) { Kouyou::HTML::Input.new(type: "text", required: true) }
+
+      it("writes no closing tag") { is_expected.to eq('<input type="text" required>') }
+    end
+
     context "with children" do
       let(:node) { Kouyou::HTML::Div.new[Kouyou::HTML::H1.new["Hi"], "there"] }
 

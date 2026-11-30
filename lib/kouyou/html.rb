@@ -20,17 +20,22 @@ module Kouyou
       tfoot th thead time title tr u ul var video
     ].freeze
 
-    # @return [Hash{String => Class}] element classes by tag name
-    TAGS = STANDARD_TAGS.to_h do |tag|
-      element_class = ::Class.new(Element)
-      # Evaluated source doesn't inherit this file's magic comment; with its
-      # own, `tag` returns one frozen literal instead of a new string per call.
-      element_class.class_eval <<~RUBY, __FILE__, __LINE__ + 1
-        # frozen_string_literal: true
+    # @return [Array<String>] tags of elements that can't have children
+    VOID_TAGS = %w[area base br col embed hr img input link meta source track wbr].freeze
 
-        def tag = #{tag.inspect}
-      RUBY
-      [tag, const_set(tag.capitalize, element_class)]
-    end.freeze
+    # @return [Hash{String => Class}] element classes by tag name
+    TAGS = { Element => STANDARD_TAGS, VoidElement => VOID_TAGS }.flat_map do |superclass, tags|
+      tags.map do |tag|
+        element_class = ::Class.new(superclass)
+        # Evaluated source doesn't inherit this file's magic comment; with its
+        # own, `tag` returns one frozen literal instead of a new string per call.
+        element_class.class_eval <<~RUBY, __FILE__, __LINE__ + 1
+          # frozen_string_literal: true
+
+          def tag = #{tag.inspect}
+        RUBY
+        [tag, const_set(tag.capitalize, element_class)]
+      end
+    end.to_h.freeze
   end
 end

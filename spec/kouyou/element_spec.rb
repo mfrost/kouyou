@@ -81,3 +81,47 @@ RSpec.describe Kouyou::Element do
     end
   end
 end
+
+RSpec.describe Kouyou::VoidElement do
+  subject(:input) { Kouyou::HTML::Input.new }
+
+  let(:refusal) { "<input> is a void element and can't have children" }
+
+  describe ".new" do
+    context "with children" do
+      it "raises Kouyou::ArgumentError" do
+        expect { Kouyou::HTML::Input.new({}, ["text"]) }.to raise_error(Kouyou::ArgumentError, refusal)
+      end
+    end
+  end
+
+  describe "#children=" do
+    context "with children" do
+      it "raises Kouyou::ArgumentError" do
+        expect { input.children = ["text"] }.to raise_error(Kouyou::ArgumentError, refusal)
+      end
+    end
+
+    context "with something other than an Array" do
+      it "raises Kouyou::ArgumentError" do
+        expect { input.children = "text" }.to raise_error(Kouyou::ArgumentError, refusal)
+      end
+    end
+
+    context "with none" do
+      it "keeps none" do
+        input.children = []
+
+        expect(input.children).to be_empty
+      end
+    end
+  end
+
+  describe "#[]" do
+    context "with children" do
+      it "raises Kouyou::ArgumentError" do
+        expect { input["text"] }.to raise_error(Kouyou::ArgumentError, refusal)
+      end
+    end
+  end
+end

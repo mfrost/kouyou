@@ -30,6 +30,7 @@ module Kouyou
 
       def visit(node)
         case node
+        when VoidElement then open_tag(node)
         when Element
           open_tag(node)
           node.children.each { |child| visit(child) }

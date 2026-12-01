@@ -16,4 +16,26 @@ module Kouyou
   class BuildError < StandardError
     include Error
   end
+
+  # Markup trusted as is: renderers emit it without escaping. It is a node
+  # like any other, so it can sit anywhere in the tree.
+  #
+  # It follows Rails' `html_safe?` convention, so Rails writes it unescaped
+  # too: `SafeBuffer` checks `html_safe?`, then appends it through `to_str`.
+  class SafeString
+    # @return [String] the markup, frozen
+    attr_reader :to_s
+
+    # @param string [#to_s] the markup; it is copied, so later changes to the
+    #   original don't reach the tree
+    def initialize(string)
+      @to_s = string.to_s.dup.freeze
+      freeze
+    end
+
+    alias to_str to_s
+
+    # @return [true]
+    def html_safe? = true
+  end
 end

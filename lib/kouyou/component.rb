@@ -24,6 +24,12 @@ module Kouyou
     include Node
     include HTML::Elements
 
+    # Gives the class {ComponentAliases#alias_component}.
+    def self.included(base)
+      super
+      base.extend(ComponentAliases)
+    end
+
     # @return [Object, Array, nil] the component's content, unless it
     #   defines its own children
     def children = content

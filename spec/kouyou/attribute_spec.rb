@@ -35,6 +35,49 @@ RSpec.describe Kouyou::Attribute do
     end
   end
 
+  describe ".new for script" do
+    let(:safe_buffer) { Class.new(String) { def html_safe? = true } }
+
+    {
+      "an event handler" => [:onclick, "go()"],
+      "an event handler in another case" => ["OnClick", "go()"],
+      "an event handler with other characters" => [:on_click, "go()"],
+      "true for an event handler" => [:onclick, true],
+      "srcdoc" => [:srcdoc, "<p>Hi</p>"]
+    }.each do |description, (attribute_name, attribute_value)|
+      context "with #{description}" do
+        let(:name) { attribute_name }
+        let(:given) { attribute_value }
+
+        it "raises Kouyou::ArgumentError" do
+          expect { attribute }
+            .to raise_error(Kouyou::ArgumentError, /"#{attribute_name}" runs its value as script/)
+        end
+      end
+    end
+
+    context "with a SafeString" do
+      let(:name) { :onclick }
+      let(:given) { Kouyou::SafeString.new("history.back()") }
+
+      it("keeps it") { expect(attribute.value).to eq("history.back()") }
+    end
+
+    context "with an html_safe? String" do
+      let(:name) { :srcdoc }
+      let(:given) { safe_buffer.new("<p>Hi</p>") }
+
+      it("keeps it") { expect(attribute.value).to eq("<p>Hi</p>") }
+    end
+
+    context "with nil" do
+      let(:name) { :onclick }
+      let(:given) { nil }
+
+      it { is_expected.to be_omitted }
+    end
+  end
+
   describe "#name" do
     subject { attribute.name }
 
@@ -199,6 +242,131 @@ RSpec.describe Kouyou::Attribute do
     end
   end
 
+  describe "#value for a URL" do
+    subject(:value) { attribute.value }
+
+    let(:name) { :href }
+
+    context "with javascript:" do
+      let(:given) { "javascript:alert(1)" }
+
+      it("is left out") { is_expected.to be_nil }
+    end
+
+    context "with javascript: in mixed case and whitespace" do
+      let(:given) { " Java\tScr\nipt:alert(1)" }
+
+      it("is left out") { is_expected.to be_nil }
+    end
+
+    context "with javascript: after control characters" do
+      let(:given) { "\x01 javascript:alert(1)" }
+
+      it("is left out") { is_expected.to be_nil }
+    end
+
+    context "with javascript: after other text" do
+      let(:given) { "/javascript:alert(1)" }
+
+      it("keeps it") { is_expected.to eq("/javascript:alert(1)") }
+    end
+
+    context "with javascript: spelled by character references" do
+      let(:given) { "jav&#x09;ascript&colon;alert(1)" }
+
+      it("keeps it, as text") { is_expected.to eq("jav&#x09;ascript&colon;alert(1)") }
+    end
+
+    context "with javascript: as a SafeString" do
+      let(:given) { Kouyou::SafeString.new("javascript:void(0)") }
+
+      it("keeps it") { is_expected.to eq("javascript:void(0)") }
+    end
+
+    context "with another URL" do
+      let(:given) { "https://example.com/js" }
+
+      it("keeps it") { is_expected.to eq("https://example.com/js") }
+    end
+
+    context "with javascript: anywhere in a values list" do
+      let(:name) { :values }
+      let(:given) { "#a;javascript:alert(1)" }
+
+      it("is left out") { is_expected.to be_nil }
+    end
+
+    context "with a values list without javascript:" do
+      let(:name) { :values }
+      let(:given) { "#a;#b" }
+
+      it("keeps it") { is_expected.to eq("#a;#b") }
+    end
+
+    context "with javascript: in an attribute that isn't a URL" do
+      let(:name) { :title }
+      let(:given) { "javascript:" }
+
+      it("keeps it") { is_expected.to eq("javascript:") }
+    end
+  end
+
+  describe "#trusted?" do
+    context "with a SafeString" do
+      let(:given) { Kouyou::SafeString.new("Hi") }
+
+      it { is_expected.to be_trusted }
+    end
+
+    context "with an html_safe? String" do
+      let(:given) { Class.new(String) { def html_safe? = true }.new("Hi") }
+
+      it { is_expected.to be_trusted }
+    end
+
+    context "with a String" do
+      it { is_expected.not_to be_trusted }
+    end
+  end
+
+  describe "#script?" do
+    %w[onclick ONLOAD on_click srcdoc].each do |attribute_name|
+      context "with #{attribute_name}" do
+        let(:name) { attribute_name }
+        let(:given) { nil }
+
+        it { is_expected.to be_script }
+      end
+    end
+
+    %w[on on-x title sandbox http-equiv].each do |attribute_name|
+      context "with #{attribute_name}" do
+        let(:name) { attribute_name }
+
+        it { is_expected.not_to be_script }
+      end
+    end
+  end
+
+  describe "#url?" do
+    %w[href src action formaction lowsrc dynsrc background ping data to from by values
+       HREF xlink:href x:href].each do |attribute_name|
+      context "with #{attribute_name}" do
+        let(:name) { attribute_name }
+
+        it { is_expected.to be_url }
+      end
+    end
+
+    %w[title hreflang data-href].each do |attribute_name|
+      context "with #{attribute_name}" do
+        let(:name) { attribute_name }
+
+        it { is_expected.not_to be_url }
+      end
+    end
+  end
+
   describe "#omitted?" do
     context "with a value" do
       it { is_expected.not_to be_omitted }
@@ -252,6 +420,13 @@ RSpec.describe Kouyou::Attribute do
 
       it("writes nothing") { is_expected.to eq("") }
     end
+
+    context "with a trusted value" do
+      let(:name) { :onclick }
+      let(:given) { Kouyou::SafeString.new(%(go("&"))) }
+
+      it("escapes it all the same") { is_expected.to eq(' onclick="go(&quot;&amp;&quot;)"') }
+    end
   end
 
   describe "#==" do
@@ -261,6 +436,10 @@ RSpec.describe Kouyou::Attribute do
 
     it "is false for another value" do
       expect(attribute).not_to eq(described_class.new(:title, "Bye"))
+    end
+
+    it "ignores trust" do
+      expect(attribute).to eq(described_class.new(:title, Kouyou::SafeString.new("Hi")))
     end
 
     it "is false for another name" do

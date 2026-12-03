@@ -52,6 +52,27 @@ module Kouyou
 
     # @return [self]
     def root = self
+
+    # Structural equality, as the DOM's `isEqualNode` has it: the same
+    # element class, with equal {Attributes} (in any order) and equal
+    # children, nested elements compared the same way and other nodes by
+    # identity. Children are compared as the tree they render, with nested
+    # Arrays flattened and nil dropped, so `div[[li["a"]], nil]` equals
+    # `div[li["a"]]`. A subclass such as `SubmitButton < HTML::Button` isn't
+    # equal to a plain HTML::Button.
+    #
+    # `eql?` and `hash` stay identity-based: elements change (`attributes=`,
+    # `children=`), and a structural hash would lose them as Hash keys.
+    #
+    # @param other [Object]
+    # @return [Boolean]
+    def ==(other)
+      equal?(other) || (other.instance_of?(self.class) && attributes == other.attributes && nodes == other.nodes)
+    end
+
+    protected
+
+    def nodes = children.flatten.compact
   end
 
   # An element that can't have children, such as <br> or <input>. Renderers

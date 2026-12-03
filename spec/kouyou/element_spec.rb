@@ -141,3 +141,87 @@ RSpec.describe Kouyou::VoidElement do
     end
   end
 end
+
+RSpec.describe Kouyou::Element, "#==" do
+  subject(:element) { build(&template) }
+
+  let(:builder) { Class.new { include Kouyou::HTML::Elements }.new }
+  let(:template) { -> { div(class: "x", id: "y")[span["Hi"], [em[1]], "!"] } }
+
+  def build(&) = builder.instance_exec(&)
+
+  context "with the same element, attributes and children" do
+    it { is_expected.to eq(build { div(class: "x", id: "y")[span["Hi"], [em[1]], "!"] }) }
+  end
+
+  context "with the attributes in another order" do
+    it { is_expected.to eq(build { div(id: "y", class: "x")[span["Hi"], [em[1]], "!"] }) }
+  end
+
+  context "with the children nested or with nil" do
+    it { is_expected.to eq(build { div(class: "x", id: "y")[[span["Hi"], nil], em[1], [[nil, "!"]]] }) }
+  end
+
+  context "with other attributes" do
+    it { is_expected.not_to eq(build { div(class: "z", id: "y")[span["Hi"], [em[1]], "!"] }) }
+  end
+
+  context "with other children" do
+    it { is_expected.not_to eq(build { div(class: "x", id: "y")[span["Hi"]] }) }
+  end
+
+  context "with a nested element that differs" do
+    it { is_expected.not_to eq(build { div(class: "x", id: "y")[span["Bye"], [em[1]], "!"] }) }
+  end
+
+  context "with text split differently" do
+    let(:template) { -> { p["a", "b"] } }
+
+    it { is_expected.not_to eq(build { p["ab"] }) }
+  end
+
+  context "with another tag" do
+    it { is_expected.not_to eq(build { section(class: "x", id: "y")[span["Hi"], [em[1]], "!"] }) }
+  end
+
+  context "with something that isn't an element" do
+    it { is_expected.not_to eq("Hi") }
+  end
+
+  context "with a subclass of the element's class" do
+    subject(:element) { Class.new(Kouyou::HTML::Button).new(type: "submit")["Go"] }
+
+    it { is_expected.not_to eq(Kouyou::HTML::Button.new(type: "submit")["Go"]) }
+  end
+
+  context "with a component as a child" do
+    let(:card) { Fixtures::Card.new(title: "One") }
+    let(:template) do
+      child = card
+      -> { div[child] }
+    end
+
+    it "is equal with the same component" do
+      expect(element).to eq(Kouyou::HTML::Div.new[card])
+    end
+
+    it "isn't equal with another, however alike" do
+      expect(element).not_to eq(Kouyou::HTML::Div.new[Fixtures::Card.new(title: "One")])
+    end
+  end
+
+  describe "#eql?" do
+    it "stays by identity" do
+      expect(element.eql?(build(&template))).to be(false)
+    end
+  end
+
+  context "when used as a Hash key and then changed" do
+    it "is still found" do
+      notes = { element => "first" }
+      element.attributes = { id: "z" }
+
+      expect(notes[element]).to eq("first")
+    end
+  end
+end

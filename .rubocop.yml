@@ -7,12 +7,11 @@ Style/StringLiterals:
 Style/StringLiteralsInInterpolation:
   EnforcedStyle: double_quotes
 
-# Examples are read as documentation, where a whole template on one screen
-# beats short methods and lines.
 Metrics:
-  Exclude:
-    - examples/**/*
+  Enabled: false
 
+# Examples are read as documentation, where a whole template on one screen
+# beats short lines.
 Layout/LineLength:
   Exclude:
     - examples/**/*

@@ -33,6 +33,136 @@ RSpec.describe Kouyou::Attributes do
     end
   end
 
+  describe ".from" do
+    context "with Attributes" do
+      it("keeps them") { expect(described_class.from(attributes)).to be(attributes) }
+    end
+
+    context "with a Hash" do
+      it("parses it") { expect(described_class.from(id: "x", hidden: true)).to eq(attributes) }
+    end
+  end
+
+  describe "#merge" do
+    subject(:merged) { attributes.merge(other) }
+
+    let(:given) { { id: "a", class: "btn", hidden: true } }
+
+    context "with new attributes" do
+      let(:other) { { role: "menu" } }
+
+      it("adds them") { expect(merged.to_h).to eq("id" => "a", "class" => "btn", "hidden" => true, "role" => "menu") }
+    end
+
+    context "with an attribute both have" do
+      let(:other) { { id: "b" } }
+
+      it("replaces it") { expect(merged[:id].value).to eq("b") }
+
+      it "leaves the receiver unchanged" do
+        merged
+
+        expect(attributes[:id].value).to eq("a")
+      end
+    end
+
+    context "with Attributes" do
+      let(:other) { described_class.new(id: "b") }
+
+      it("merges them the same way") { expect(merged[:id].value).to eq("b") }
+    end
+
+    context "with class" do
+      let(:other) { { class: "wide  btn" } }
+
+      it("combines the tokens without repeats") { expect(merged[:class].value).to eq("btn wide") }
+    end
+
+    context "with other token lists" do
+      let(:given) { { rel: "noopener", "aria-describedby": "hint", "data-action": "a#b" } }
+      let(:other) { { rel: "noreferrer", "aria-describedby": "error", "data-action": "c#d" } }
+
+      it "combines them too" do
+        expect(merged.to_h).to eq("rel" => "noopener noreferrer", "aria-describedby" => "hint error",
+                                  "data-action" => "a#b c#d")
+      end
+    end
+
+    context "with a token list's name in another case" do
+      let(:other) { { "CLASS" => "wide" } }
+
+      it("adds it as its own attribute") { expect(merged.to_h).to include("class" => "btn", "CLASS" => "wide") }
+    end
+
+    context "with nil or false" do
+      let(:other) { { id: nil, hidden: false } }
+
+      it("removes those attributes") { expect(merged.to_h).to eq("class" => "btn") }
+    end
+
+    context "with false for a keyword attribute" do
+      let(:given) { { draggable: true } }
+      let(:other) { { draggable: false } }
+
+      it("replaces it with the keyword") { expect(merged[:draggable].value).to eq("false") }
+    end
+
+    context "with something other than a Hash or Attributes" do
+      let(:other) { ["x"] }
+
+      it "raises Kouyou::ArgumentError" do
+        expect { merged }.to raise_error(Kouyou::ArgumentError, 'attributes must be a Hash, got ["x"]')
+      end
+    end
+
+    context "when merging the same attributes twice" do
+      let(:other) { { class: "menu-trigger", "data-menu-target": "trigger", id: "m" } }
+
+      it("gives the same result") { expect(merged.merge(other)).to eq(merged) }
+    end
+
+    context "with a trusted value" do
+      let(:given) { {} }
+      let(:other) { { onclick: Kouyou::SafeString.new("go()") } }
+
+      it("keeps it trusted") { expect(merged[:onclick]).to be_trusted }
+    end
+
+    context "with a block" do
+      subject(:merged) { attributes.merge(other) { |name, _old, new, kouyou| name == "class" ? new : kouyou } }
+
+      let(:other) { { class: "wide", id: "b" } }
+
+      it("uses its choice") { expect(merged[:class].value).to eq("wide") }
+
+      it("can leave Kouyou's choice") { expect(merged[:id].value).to eq("b") }
+    end
+
+    context "with a block that gets the values" do
+      it "yields the name, both values and Kouyou's choice" do
+        expect { |block| attributes.merge({ class: "wide" }, &block) }
+          .to yield_with_args("class", "btn", "wide", "btn wide")
+      end
+    end
+
+    context "with a block that returns nil" do
+      subject(:merged) { attributes.merge(other) { nil } }
+
+      let(:other) { { id: "b" } }
+
+      it("removes the attribute") { expect(merged[:id]).to be_nil }
+    end
+
+    context "with a block that keeps a trusted value" do
+      subject(:merged) { attributes.merge(other) { |_name, _old, new| new } }
+
+      let(:given) { { onclick: Kouyou::SafeString.new("a()") } }
+      let(:other) { { onclick: Kouyou::SafeString.new("b()") } }
+
+      it("keeps it trusted") { expect(merged[:onclick]).to be_trusted }
+    end
+  end
+
   describe "#[]" do
     it "finds an attribute by Symbol" do
       expect(attributes[:id]).to eq(Kouyou::Attribute.new(:id, "x"))

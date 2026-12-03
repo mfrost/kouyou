@@ -29,7 +29,7 @@ module Kouyou
     #   parsed into {Attributes}
     # @raise [Kouyou::ArgumentError] for attributes {Attributes} refuses
     def attributes=(attributes)
-      @attributes = attributes.is_a?(Attributes) ? attributes : Attributes.new(attributes)
+      @attributes = Attributes.from(attributes)
     end
 
     # @param children [Array] nodes: elements, text, nil, or arrays of them;

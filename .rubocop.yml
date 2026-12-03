@@ -1,5 +1,7 @@
 AllCops:
   TargetRubyVersion: 3.3
+  NewCops: enable
+  SuggestExtensions: false
 
 Style/StringLiterals:
   EnforcedStyle: double_quotes
@@ -13,5 +15,9 @@ Metrics:
 # Examples are read as documentation, where a whole template on one screen
 # beats short lines.
 Layout/LineLength:
+  Exclude:
+    - examples/**/*
+
+Style/OneClassPerFile:
   Exclude:
     - examples/**/*

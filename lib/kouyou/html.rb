@@ -32,7 +32,7 @@ module Kouyou
         element_class.class_eval <<~RUBY, __FILE__, __LINE__ + 1
           # frozen_string_literal: true
 
-          def tag = #{tag.inspect}
+          def tag = #{tag.inspect} # def tag = "div"
         RUBY
         [tag, const_set(tag.capitalize, element_class)]
       end

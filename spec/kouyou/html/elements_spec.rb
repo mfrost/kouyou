@@ -49,6 +49,43 @@ RSpec.describe Kouyou::HTML::Elements do
     end
   end
 
+  describe "#tag" do
+    context "with a Symbol" do
+      let(:template) { -> { tag(:div, class: "card")["Hi"] } }
+
+      it("builds that element") { expect(node.to_html).to eq('<div class="card">Hi</div>') }
+    end
+
+    context "with a String" do
+      let(:template) { -> { tag("input", type: "text") } }
+
+      it("builds that element") { expect(node.to_html).to eq('<input type="text">') }
+    end
+
+    context "when the class's own method shadows the element" do
+      let(:builder) do
+        Class.new do
+          include Kouyou::HTML::Elements
+
+          def title = "Kouyou"
+        end.new
+      end
+      let(:template) { -> { [title, tag(:title)[title]] } }
+
+      it "builds the element all the same" do
+        expect(Kouyou::Renderer::HTML.new.render(node)).to eq("Kouyou<title>Kouyou</title>")
+      end
+    end
+
+    context "with a name that isn't an HTML element" do
+      let(:template) { -> { tag(:widget) } }
+
+      it "raises Kouyou::ArgumentError" do
+        expect { node }.to raise_error(Kouyou::ArgumentError, ":widget isn't an HTML element")
+      end
+    end
+  end
+
   describe "#doctype" do
     let(:template) { -> { [doctype, html] } }
 

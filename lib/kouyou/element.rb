@@ -7,17 +7,24 @@ module Kouyou
   # @example
   #   Kouyou::HTML::Div.new(class: "card")[Kouyou::HTML::H1.new["Hi"]]
   class Element
-    # @return [Hash] the attributes written into the opening tag
-    attr_accessor :attributes
+    # @return [Attributes] the attributes written into the opening tag
+    attr_reader :attributes
 
     # @return [Array] the nodes rendered inside the element
     attr_reader :children
 
-    # @param attributes [Hash]
+    # @param attributes [Hash, Attributes] see {#attributes=}
     # @param children [Array] see {#children=}
     def initialize(attributes = {}, children = [])
-      @attributes = attributes
+      self.attributes = attributes
       self.children = children
+    end
+
+    # @param attributes [Hash, Attributes] replaces the attributes; a Hash is
+    #   parsed into {Attributes}
+    # @raise [Kouyou::ArgumentError] for attributes {Attributes} refuses
+    def attributes=(attributes)
+      @attributes = attributes.is_a?(Attributes) ? attributes : Attributes.new(attributes)
     end
 
     # @param children [Array] nodes: elements, text, nil, or arrays of them;

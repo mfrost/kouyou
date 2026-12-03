@@ -10,6 +10,12 @@ RSpec.describe Kouyou::Renderer::HTML do
       it { is_expected.to eq("<div></div>") }
     end
 
+    context "with attributes" do
+      let(:node) { Kouyou::HTML::Div.new(id: "x", "data-open": true) }
+
+      it("writes them after the tag") { is_expected.to eq('<div id="x" data-open></div>') }
+    end
+
     context "with children" do
       let(:node) { Kouyou::HTML::Div.new[Kouyou::HTML::H1.new["Hi"], "there"] }
 

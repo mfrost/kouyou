@@ -43,7 +43,7 @@ module Kouyou
         end
       end
 
-      def open_tag(element) = @html << "<" << element.tag << ">"
+      def open_tag(element) = @html << "<" << element.tag << element.attributes.to_html << ">"
 
       def close_tag(element) = @html << "</" << element.tag << ">"
 

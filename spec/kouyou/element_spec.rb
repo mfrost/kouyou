@@ -17,8 +17,8 @@ RSpec.describe Kouyou::Element do
     context "with attributes and children" do
       subject(:element) { Kouyou::HTML::Div.new({ id: "x" }, ["Hi"]) }
 
-      it "keeps the attributes" do
-        expect(element.attributes).to eq(id: "x")
+      it "parses the attributes" do
+        expect(element.attributes.to_h).to eq("id" => "x")
       end
 
       it "keeps the children" do
@@ -34,10 +34,22 @@ RSpec.describe Kouyou::Element do
   end
 
   describe "#attributes=" do
-    it "replaces the attributes" do
-      element.attributes = { id: "y" }
+    context "with a Hash" do
+      it "parses it to replace the attributes" do
+        element.attributes = { id: "y" }
 
-      expect(element.attributes).to eq(id: "y")
+        expect(element.attributes.to_h).to eq("id" => "y")
+      end
+    end
+
+    context "with Attributes" do
+      let(:attributes) { Kouyou::Attributes.new(id: "y") }
+
+      it "keeps them as they are" do
+        element.attributes = attributes
+
+        expect(element.attributes).to be(attributes)
+      end
     end
   end
 

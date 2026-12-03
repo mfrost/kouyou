@@ -1,43 +1,51 @@
 # Kouyou
 
-TODO: Delete this and the text below, and describe your gem
+Kouyou (紅葉, "autumn leaves") lets you write HTML views as plain Ruby
+objects. A component's `children` is an expression that builds a tree of
+elements and components. A renderer turns that tree into HTML.
 
-Welcome to your new gem! In this directory, you'll find the files you need to be able to package up your Ruby library into a gem. Put your Ruby code in the file `lib/kouyou`. To experiment with that code, run `bin/console` for an interactive prompt.
+```ruby
+class Card
+  include Kouyou::Component
 
-## Installation
+  def initialize(title:) = @title = title
 
-TODO: Replace `UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG` with your gem name right after releasing it to RubyGems.org. Please do not do it earlier due to security reasons. Alternatively, replace this section with instructions to install your gem from git if you don't plan to release to RubyGems.org.
+  def children
+    article(class: "card")[h2[@title], content]
+  end
+end
 
-Install the gem and add to the application's Gemfile by executing:
-
-```bash
-bundle add UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
+Card.new(title: "Autumn")["Leaves <fall> & turn red"].to_html
+# => <article class="card"><h2>Autumn</h2>Leaves &lt;fall&gt; &amp; turn red</article>
 ```
 
-If bundler is not being used to manage dependencies, install the gem by executing:
+Check out the [documentation](https://rubydoc.info/gems/kouyou) or see more [examples](examples/) here.
+
+## Object Oriented Components
+
+Most view libraries are procedural, building a view buffer as they go. Building
+a tree first allows:
+
+- **A parent can send messages a child it was given** before anything is written.
+  A menu can add `id`, `aria-*` and `data-*` attributes to the trigger button
+  its caller passed in, and the button knows nothing about menus.
+- **Renderers are separate from templates.** Nodes know nothing about HTML
+  output, so other renderers need no change to them.
+- **Trees can be inspected and compared**: elements have structural `==`, as
+  the DOM's `isEqualNode`, and every element is an instance of its own class
+  (`Kouyou::HTML::Div`).
+
+## Contributing 
+
+Everyone interacting in the Kouyou project's codebases, issue trackers, chat rooms and mailing lists is expected to follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 ```bash
-gem install UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
+bin/setup
+bundle exec rspec
+bundle exec rubocop
+bundle exec yard stats --list-undoc
 ```
-
-## Usage
-
-TODO: Write usage instructions here
-
-## Development
-
-After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake spec` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
-
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and the created tag, and push the `.gem` file to [rubygems.org](https://rubygems.org).
-
-## Contributing
-
-Bug reports and pull requests are welcome on GitHub at https://github.com/[USERNAME]/kouyou. This project is intended to be a safe, welcoming space for collaboration, and contributors are expected to adhere to the [code of conduct](https://github.com/[USERNAME]/kouyou/blob/master/CODE_OF_CONDUCT.md).
 
 ## License
 
 The gem is available as open source under the terms of the [MIT License](https://opensource.org/licenses/MIT).
-
-## Code of Conduct
-
-Everyone interacting in the Kouyou project's codebases, issue trackers, chat rooms and mailing lists is expected to follow the [code of conduct](https://github.com/[USERNAME]/kouyou/blob/master/CODE_OF_CONDUCT.md).

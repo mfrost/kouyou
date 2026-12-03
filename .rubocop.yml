@@ -6,3 +6,13 @@ Style/StringLiterals:
 
 Style/StringLiteralsInInterpolation:
   EnforcedStyle: double_quotes
+
+# Examples are read as documentation, where a whole template on one screen
+# beats short methods and lines.
+Metrics:
+  Exclude:
+    - examples/**/*
+
+Layout/LineLength:
+  Exclude:
+    - examples/**/*

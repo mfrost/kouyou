@@ -51,13 +51,6 @@ module Kouyou
     # name, both values and the value Kouyou would choose, and its result is
     # parsed as the attribute's value (`nil` removes it).
     #
-    # @example
-    #   Kouyou::Attributes.new(class: "btn", id: "a").merge(class: "wide", id: "b")
-    #   # => #<Kouyou::Attributes class="btn wide" id="b">
-    #
-    # @example Overriding the choice
-    #   attributes.merge(other) { |name, old, new, kouyou| name == "data-action" ? new : kouyou }
-    #
     # @param other [Hash, Attributes] in a Hash, `nil` or `false` on a
     #   boolean attribute removes it
     # @yieldparam name [String]
@@ -66,6 +59,13 @@ module Kouyou
     # @yieldparam kouyou [String, true] the value without a block
     # @yieldreturn [Object] the value to parse
     # @return [Attributes] new attributes; these are unchanged
+    #
+    # @example
+    #   Kouyou::Attributes.new(class: "btn", id: "a").merge(class: "wide", id: "b")
+    #   # => #<Kouyou::Attributes class="btn wide" id="b">
+    #
+    # @example Overriding the choice
+    #   attributes.merge(other) { |name, old, new, kouyou| name == "data-action" ? new : kouyou }
     def merge(other, &)
       merged = @attributes.dup
       each_given(other) do |name, attribute|

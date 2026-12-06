@@ -9,7 +9,12 @@ require "rubocop/rake_task"
 
 RuboCop::RakeTask.new
 
+desc "Lint the YARD docs"
+task :yard_lint do
+  sh "yard-lint", "--no-progress", "lib"
+end
+
 desc "Run the checks CI runs"
-task ci: %i[spec rubocop]
+task ci: %i[spec rubocop yard_lint]
 
 task default: :ci

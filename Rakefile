@@ -9,4 +9,7 @@ require "rubocop/rake_task"
 
 RuboCop::RakeTask.new
 
-task default: %i[spec rubocop]
+desc "Run the checks CI runs"
+task ci: %i[spec rubocop]
+
+task default: :ci

@@ -78,6 +78,7 @@ module Kouyou
   # An element that can't have children, such as <br> or <input>. Renderers
   # write it without a closing tag.
   class VoidElement < Element
+    # @param children [Array] must be empty
     # @raise [Kouyou::ArgumentError] unless `children` is an empty Array: a
     #   void element has no children
     def children=(children)

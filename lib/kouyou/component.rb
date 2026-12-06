@@ -25,6 +25,8 @@ module Kouyou
     include HTML::Elements
 
     # Gives the class {ComponentAliases#alias_component}.
+    #
+    # @param base [Module] the class or module including Component
     def self.included(base)
       super
       base.extend(ComponentAliases)

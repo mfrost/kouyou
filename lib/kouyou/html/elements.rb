@@ -31,13 +31,13 @@ module Kouyou
       # Builds the element named `name`, for when the class's own method of
       # that name shadows the element method.
       #
-      # @example
-      #   tag(:title)["Kouyou"]
-      #
       # @param name [Symbol, String] an HTML element's tag
       # @param attributes [Hash]
       # @return [Element]
       # @raise [Kouyou::ArgumentError] for a name that isn't an HTML element
+      #
+      # @example
+      #   tag(:title)["Kouyou"]
       def tag(name, attributes = {})
         element_class = TAGS.fetch(name.to_s) { raise Kouyou::ArgumentError, "#{name.inspect} isn't an HTML element" }
         element_class.new(attributes)

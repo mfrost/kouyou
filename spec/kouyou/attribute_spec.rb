@@ -122,7 +122,7 @@ RSpec.describe Kouyou::Attribute do
     context "with nil" do
       let(:given) { nil }
 
-      it { is_expected.to be_nil }
+      it { is_expected.to be_omitted }
     end
 
     context "with a boolean attribute" do
@@ -131,13 +131,13 @@ RSpec.describe Kouyou::Attribute do
       context "when true" do
         let(:given) { true }
 
-        it { is_expected.to be(true) }
+        it { is_expected.to be_bare }
       end
 
       context "when false" do
         let(:given) { false }
 
-        it { is_expected.to be_nil }
+        it { is_expected.to be_omitted }
       end
     end
 
@@ -222,7 +222,7 @@ RSpec.describe Kouyou::Attribute do
       let(:name) { :draggable }
       let(:given) { nil }
 
-      it { is_expected.to be_nil }
+      it { is_expected.to be_omitted }
     end
 
     context "with a data attribute" do
@@ -231,13 +231,13 @@ RSpec.describe Kouyou::Attribute do
       context "when true" do
         let(:given) { true }
 
-        it("is boolean") { is_expected.to be(true) }
+        it("is boolean") { is_expected.to be_bare }
       end
 
       context "when false" do
         let(:given) { false }
 
-        it("is left out") { is_expected.to be_nil }
+        it("is left out") { is_expected.to be_omitted }
       end
     end
   end
@@ -250,19 +250,19 @@ RSpec.describe Kouyou::Attribute do
     context "with javascript:" do
       let(:given) { "javascript:alert(1)" }
 
-      it("is left out") { is_expected.to be_nil }
+      it("is left out") { is_expected.to be_omitted }
     end
 
     context "with javascript: in mixed case and whitespace" do
       let(:given) { " Java\tScr\nipt:alert(1)" }
 
-      it("is left out") { is_expected.to be_nil }
+      it("is left out") { is_expected.to be_omitted }
     end
 
     context "with javascript: after control characters" do
       let(:given) { "\x01 javascript:alert(1)" }
 
-      it("is left out") { is_expected.to be_nil }
+      it("is left out") { is_expected.to be_omitted }
     end
 
     context "with javascript: after other text" do
@@ -293,7 +293,7 @@ RSpec.describe Kouyou::Attribute do
       let(:name) { :values }
       let(:given) { "#a;javascript:alert(1)" }
 
-      it("is left out") { is_expected.to be_nil }
+      it("is left out") { is_expected.to be_omitted }
     end
 
     context "with a values list without javascript:" do
@@ -430,6 +430,10 @@ RSpec.describe Kouyou::Attribute do
   end
 
   describe "#==" do
+    context "with a bare attribute and an empty one" do
+      it { expect(described_class.new(:hidden, true)).to eq(described_class.new(:hidden, "")) }
+    end
+
     it "is true for the same name and value" do
       expect(attribute).to eq(described_class.new("title", :Hi))
     end

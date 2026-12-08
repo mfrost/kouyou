@@ -44,9 +44,9 @@ module Kouyou
     # @param other [Hash, Attributes] in a Hash, `nil` or `false` on a
     #   boolean attribute removes it
     # @yieldparam name [String]
-    # @yieldparam old [String, true] this value
-    # @yieldparam new [String, true] the other's value
-    # @yieldparam kouyou [String, true] the value without a block
+    # @yieldparam old [Attribute::Value] this value
+    # @yieldparam new [Attribute::Value] the other's value
+    # @yieldparam kouyou [Attribute::Value] the value without a block
     # @yieldreturn [Object] the value to parse
     # @return [Attributes] new attributes; these are unchanged
     #
@@ -74,6 +74,14 @@ module Kouyou
       nil
     end
 
+    # @param name [Attribute::Name, String, Symbol] as for {#[]}
+    # @return [Attribute] an omitted attribute if the name isn't present
+    # @raise [Kouyou::ArgumentError] for an invalid name
+    #
+    # @example
+    #   attributes.fetch(:type).value.keyword?("hidden")
+    def fetch(name) = self[name] || Attribute.new(name, nil)
+
     # @yieldparam attribute [Attribute] each, in the order given
     # @return [Enumerator] without a block
     def each(&)
@@ -87,7 +95,7 @@ module Kouyou
     def empty? = @attributes.empty?
 
     # @return [Hash{String => String, true}] names to their values
-    def to_h = @attributes.to_h { |name, attribute| [name.to_s, attribute.value] }
+    def to_h = @attributes.to_h { |name, attribute| [name.to_s, attribute.value.bare? || attribute.value.to_s] }
 
     # Attributes are equal when they have the same attributes, in any order,
     # as the DOM's `isEqualNode` compares them. They're frozen, so they're
@@ -135,9 +143,9 @@ module Kouyou
     end
 
     def combined(old, new)
-      return new unless old.name.token_list? && old.value.is_a?(String) && new.value.is_a?(String)
+      return new unless old.name.token_list? && !old.value.bare? && !new.value.bare?
 
-      Attribute.new(old.name, (old.value.split + new.value.split).uniq.join(" "))
+      Attribute.new(old.name, (old.value.tokens + new.value.tokens).uniq.join(" "))
     end
   end
 end

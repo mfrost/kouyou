@@ -2,6 +2,7 @@
 
 require "erb/escape"
 require_relative "attribute/name"
+require_relative "attribute/value"
 
 module Kouyou
   # One attribute, parsed from a name and a value when it's given, so a
@@ -28,8 +29,7 @@ module Kouyou
     # @return [Name]
     attr_reader :name
 
-    # @return [String, true, nil] the text, true for a bare attribute, or nil
-    #   when the attribute is left out
+    # @return [Value]
     attr_reader :value
 
     # @param name [Name, String, Symbol]
@@ -41,7 +41,7 @@ module Kouyou
       @name = Name.from(name)
       @trusted = trusted_value?(value)
       refuse_untrusted_script(value)
-      @value = parse_value(value)
+      @value = Value.from(parse_value(value))
       freeze
     end
 
@@ -59,14 +59,13 @@ module Kouyou
 
     # @return [Boolean] whether the attribute is left out: given nil, or
     #   false as a boolean attribute
-    def omitted? = value.nil?
+    def omitted? = value.omitted?
 
     # @return [String] such as ` id="x"` or ` hidden`; empty when omitted
     def to_html
-      case value
-      when nil then ""
-      when true then " #{name}"
-      else %( #{name}="#{ERB::Escape.html_escape(value)}")
+      if omitted? then ""
+      elsif value.bare? then " #{name}"
+      else %( #{name}="#{ERB::Escape.html_escape(value.to_s)}")
       end
     end
 

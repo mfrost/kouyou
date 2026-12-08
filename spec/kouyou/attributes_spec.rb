@@ -186,6 +186,16 @@ RSpec.describe Kouyou::Attributes do
     end
   end
 
+  describe "#fetch" do
+    it "finds an attribute" do
+      expect(attributes.fetch(:ID)).to eq(Kouyou::Attribute.new(:id, "x"))
+    end
+
+    context "without the attribute" do
+      it("is an omitted one") { expect(attributes.fetch(:title)).to be_omitted }
+    end
+  end
+
   describe "#each" do
     it "yields each attribute in the order given" do
       expect { |block| attributes.each(&block) }

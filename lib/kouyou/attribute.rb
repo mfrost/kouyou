@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "erb/escape"
+require_relative "attribute/name"
 
 module Kouyou
   # One attribute, parsed from a name and a value when it's given, so a
@@ -24,40 +25,20 @@ module Kouyou
   # @example
   #   Kouyou::Attribute.new(:draggable, false).to_html # => ' draggable="false"'
   class Attribute
-    UNSAFE_NAME = %r{[<>&"'/=\s\x00]}
-    # SVG animation elements write `to`, `from`, `by` and `values` to the
-    # attribute their `attributeName` names, which can be `href`. `data` is
-    # the URL an <object> loads.
-    URLS = %w[href src action formaction lowsrc dynsrc background ping data to from by values].freeze
-    # Enumerated attributes whose keywords are a true/false pair. Leaving
-    # one out doesn't mean false: a missing draggable is "auto", a missing
-    # spellcheck inherits.
-    TRUE_FALSE = %w[true false].freeze
-    KEYWORDS = {
-      "contenteditable" => TRUE_FALSE,
-      "draggable" => TRUE_FALSE,
-      "spellcheck" => TRUE_FALSE,
-      "writingsuggestions" => TRUE_FALSE,
-      "translate" => %w[yes no].freeze,
-      "autocorrect" => %w[on off].freeze,
-      "autocomplete" => %w[on off].freeze
-    }.freeze
-    private_constant :UNSAFE_NAME, :URLS, :TRUE_FALSE, :KEYWORDS
-
-    # @return [String]
+    # @return [Name]
     attr_reader :name
 
     # @return [String, true, nil] the text, true for a bare attribute, or nil
     #   when the attribute is left out
     attr_reader :value
 
-    # @param name [String, Symbol]
+    # @param name [Name, String, Symbol]
     # @param value [Object]
     # @raise [Kouyou::ArgumentError] for a name that isn't a String or
     #   Symbol, or that contains characters that would break the markup; for
     #   a Hash value; and for an untrusted value that would run as script
     def initialize(name, value)
-      @name = parse_name(name)
+      @name = Name.from(name)
       @trusted = trusted_value?(value)
       refuse_untrusted_script(value)
       @value = parse_value(value)
@@ -70,22 +51,11 @@ module Kouyou
     #   String whose `html_safe?` is true
     def trusted? = @trusted
 
-    # Matched more strictly than browsers, which only ignore ASCII case:
-    # anything but letters and `-` is dropped first, so `on_click` counts.
-    #
-    # @return [Boolean] whether the browser runs the value as script or
-    #   markup: an event handler (`on*`) or `srcdoc`
-    def script?
-      key = name.downcase.delete("^a-z-")
-      key == "srcdoc" || (key.start_with?("on") && key.length > 2 && !key.include?("-"))
-    end
+    # (see Name#script?)
+    def script? = name.script?
 
-    # Matched ignoring ASCII case and any namespace prefix: in SVG parsed as
-    # XML, any prefix can be bound to XLink, so `x:href` is a URL too.
-    #
-    # @return [Boolean] whether the value is a URL the browser loads or
-    #   navigates to
-    def url? = URLS.include?(local_name)
+    # (see Name#url?)
+    def url? = name.url?
 
     # @return [Boolean] whether the attribute is left out: given nil, or
     #   false as a boolean attribute
@@ -115,17 +85,6 @@ module Kouyou
 
     private
 
-    def parse_name(name)
-      name = case name
-             when String then name
-             when Symbol then name.name
-             else raise Kouyou::ArgumentError, "attribute names must be Strings or Symbols, got #{name.inspect}"
-             end
-      raise Kouyou::ArgumentError, "unsafe attribute name: #{name.inspect}" if UNSAFE_NAME.match?(name)
-
-      name
-    end
-
     def trusted_value?(value)
       value.is_a?(SafeString) || (value.is_a?(String) && value.respond_to?(:html_safe?) && value.html_safe?)
     end
@@ -133,7 +92,7 @@ module Kouyou
     def refuse_untrusted_script(value)
       return if value.nil? || trusted? || !script?
 
-      raise Kouyou::ArgumentError, "unsafe attribute name: #{name.inspect} runs its value as script, " \
+      raise Kouyou::ArgumentError, "unsafe attribute name: #{name.to_s.inspect} runs its value as script, " \
                                    "so the value must be a Kouyou::SafeString"
     end
 
@@ -152,11 +111,9 @@ module Kouyou
 
     def text(value) = value.is_a?(Array) ? value.flatten.select(&:itself).join(" ") : value.to_s
 
-    def local_name = name.downcase(:ascii).sub(/\A.*:/m, "")
-
     # A `values` list is `;`-separated, and any entry can be used.
     def javascript_url_in?(text)
-      urls = local_name == "values" ? text.split(";") : [text]
+      urls = name.url_list? ? text.split(";") : [text]
       urls.any? { |url| javascript_url?(url) }
     end
 
@@ -167,8 +124,7 @@ module Kouyou
     end
 
     def keyword(value)
-      key = name.downcase(:ascii)
-      pair = KEYWORDS[key] || (TRUE_FALSE if key.start_with?("aria-"))
+      pair = name.true_false_keywords
       return value || nil unless pair
 
       value ? pair.first : pair.last

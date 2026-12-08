@@ -6,6 +6,7 @@ require_relative "linter/document"
 require_relative "linter/offense"
 require_relative "linter/rule"
 require_relative "linter/structure"
+require_relative "linter/attributes"
 
 module Kouyou
   # Reports problems in a tree that rendering wouldn't: HTML the browser
@@ -20,7 +21,7 @@ module Kouyou
   #   # OrderCard > article > p > div: <div> can't be inside <p>; the browser closes the <p> first
   class Linter
     # The rules {#initialize} uses by default.
-    DEFAULT_RULES = [*STRUCTURE].freeze
+    DEFAULT_RULES = [*STRUCTURE, *ATTRIBUTES].freeze
 
     # @param rules [Array<Class>] {Rule} subclasses
     def initialize(rules: DEFAULT_RULES)

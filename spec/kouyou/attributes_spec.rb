@@ -91,7 +91,8 @@ RSpec.describe Kouyou::Attributes do
     context "with a token list's name in another case" do
       let(:other) { { "CLASS" => "wide" } }
 
-      it("adds it as its own attribute") { expect(merged.to_h).to include("class" => "btn", "CLASS" => "wide") }
+      # The browser would keep only the first.
+      it("combines them") { expect(merged.to_h).to include("class" => "btn wide") }
     end
 
     context "with nil or false" do
@@ -172,8 +173,16 @@ RSpec.describe Kouyou::Attributes do
       expect(attributes["hidden"]).to eq(Kouyou::Attribute.new(:hidden, true))
     end
 
+    it "finds an attribute ignoring ASCII case" do
+      expect(attributes["ID"]).to eq(Kouyou::Attribute.new(:id, "x"))
+    end
+
     it "is nil for an attribute it doesn't have" do
       expect(attributes[:title]).to be_nil
+    end
+
+    it "is nil for a name no attribute can have" do
+      expect(attributes["a b"]).to be_nil
     end
   end
 
@@ -213,6 +222,10 @@ RSpec.describe Kouyou::Attributes do
 
     it "is true in another order" do
       expect(attributes).to eq(described_class.new(hidden: true, id: "x"))
+    end
+
+    context "with names in another case" do
+      it { is_expected.to eq(described_class.new(ID: "x", HIDDEN: true)) }
     end
 
     it "is false for other values" do

@@ -11,16 +11,6 @@ module Kouyou
   class Attributes
     include Enumerable
 
-    # Attributes whose values are space-separated lists, which {#merge}
-    # combines: HTML's token lists, ARIA's lists of IDs, and Stimulus's
-    # controllers and actions. `for` isn't one: on <label> it's a single ID.
-    TOKEN_LISTS = %w[
-      class rel sandbox headers accesskey ping itemprop itemref itemtype blocking part
-      aria-controls aria-describedby aria-labelledby aria-owns aria-flowto
-      data-controller data-action
-    ].freeze
-    private_constant :TOKEN_LISTS
-
     # @param attributes [Hash, Attributes] an Attributes as it is; a Hash parsed
     # @return [Attributes]
     def self.from(attributes) = attributes.is_a?(Attributes) ? attributes : new(attributes)
@@ -76,9 +66,13 @@ module Kouyou
       Attributes.new(merged)
     end
 
-    # @param name [String, Symbol]
-    # @return [Attribute, nil]
-    def [](name) = @attributes[name.to_s]
+    # @param name [Attribute::Name, String, Symbol]
+    # @return [Attribute, nil] nil also for an unsafe name
+    def [](name)
+      @attributes[Attribute::Name.from(name)]
+    rescue Kouyou::ArgumentError
+      nil
+    end
 
     # @yieldparam attribute [Attribute] each, in the order given
     # @return [Enumerator] without a block
@@ -93,7 +87,7 @@ module Kouyou
     def empty? = @attributes.empty?
 
     # @return [Hash{String => String, true}] names to their values
-    def to_h = @attributes.transform_values(&:value)
+    def to_h = @attributes.to_h { |name, attribute| [name.to_s, attribute.value] }
 
     # Attributes are equal when they have the same attributes, in any order,
     # as the DOM's `isEqualNode` compares them. They're frozen, so they're
@@ -136,16 +130,14 @@ module Kouyou
       kouyou = combined(old, new)
       return kouyou unless block_given?
 
-      chosen = yield old.name, old.value, new.value, kouyou.value
+      chosen = yield old.name.to_s, old.value, new.value, kouyou.value
       [kouyou, new, old].find { |attribute| attribute.value.equal?(chosen) } || Attribute.new(old.name, chosen)
     end
 
     def combined(old, new)
-      return new unless token_list?(old.name) && old.value.is_a?(String) && new.value.is_a?(String)
+      return new unless old.name.token_list? && old.value.is_a?(String) && new.value.is_a?(String)
 
       Attribute.new(old.name, (old.value.split + new.value.split).uniq.join(" "))
     end
-
-    def token_list?(name) = TOKEN_LISTS.include?(name.downcase(:ascii))
   end
 end

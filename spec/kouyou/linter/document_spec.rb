@@ -50,4 +50,33 @@ RSpec.describe Kouyou::Linter::Document do
       it("yields nothing") { expect(document.to_a).to be_empty }
     end
   end
+
+  describe "#id?" do
+    let(:tree) { Kouyou::HTML::Div.new(id: "a")[Kouyou::HTML::P.new(id: "b"), Kouyou::HTML::P.new(id: "")] }
+
+    it("is true for an element's id") { expect(document.id?("b")).to be(true) }
+
+    it("is false for another") { expect(document.id?("c")).to be(false) }
+
+    it("is false for an empty id") { expect(document.id?("")).to be(false) }
+  end
+
+  describe "#each_duplicate_id" do
+    let(:tree) { Kouyou::HTML::Div.new(id: "a")[Kouyou::HTML::P.new(id: "a"), Kouyou::HTML::P.new(ID: "a")] }
+
+    it "yields each element after the first with the id" do
+      expect(document.each_duplicate_id.map { |id, element, path, _| "#{id}: #{path.with(element)}" })
+        .to eq(["a: div > p", "a: div > p"])
+    end
+
+    it "yields where the first is" do
+      expect(document.each_duplicate_id.map { |*, first| first.to_s }).to eq(%w[div div])
+    end
+
+    context "with unique ids" do
+      let(:tree) { Kouyou::HTML::Div.new(id: "a")[Kouyou::HTML::P.new(id: "b")] }
+
+      it { expect(document.each_duplicate_id.to_a).to be_empty }
+    end
+  end
 end

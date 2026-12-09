@@ -57,6 +57,10 @@ module Kouyou
     # (see Name#url?)
     def url? = name.url?
 
+    # @return [Boolean] whether the value is a `javascript:` URL, which is
+    #   only kept when trusted
+    def javascript? = url? && javascript_url_in?(value.to_s)
+
     # @return [Boolean] whether the attribute is left out: given nil, or
     #   false as a boolean attribute
     def omitted? = value.omitted?

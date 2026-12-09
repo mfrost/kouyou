@@ -10,6 +10,8 @@
   equals `""`; `merge` yields Values to its block. `Attributes#to_h` still
   returns Strings and `true`.
 - `Attributes#fetch` returns an omitted attribute for a missing name.
+- `Attribute#javascript?` is true for a `javascript:` URL, which is only kept
+  when trusted.
 
 ## 0.1.0 - 2026-12-03
 

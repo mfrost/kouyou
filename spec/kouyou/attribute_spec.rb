@@ -367,6 +367,28 @@ RSpec.describe Kouyou::Attribute do
     end
   end
 
+  describe "#javascript?" do
+    context "with a trusted javascript: URL" do
+      let(:name) { :href }
+      let(:given) { Kouyou::SafeString.new(" JavaScript:void(0)") }
+
+      it { is_expected.to be_javascript }
+    end
+
+    context "with another URL" do
+      let(:name) { :href }
+      let(:given) { "/javascript:x" }
+
+      it { is_expected.not_to be_javascript }
+    end
+
+    context "with javascript: in an attribute that isn't a URL" do
+      let(:given) { "javascript:x" }
+
+      it { is_expected.not_to be_javascript }
+    end
+  end
+
   describe "#omitted?" do
     context "with a value" do
       it { is_expected.not_to be_omitted }

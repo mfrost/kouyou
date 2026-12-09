@@ -12,6 +12,8 @@
 - `Attributes#fetch` returns an omitted attribute for a missing name.
 - `Attribute#javascript?` is true for a `javascript:` URL, which is only kept
   when trusted.
+- `Node#text_content` returns a tree's text without tags, like the DOM's
+  `textContent`. It uses the new `Renderer::Text`.
 
 ## 0.1.0 - 2026-12-03
 

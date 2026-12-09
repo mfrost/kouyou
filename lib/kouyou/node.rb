@@ -54,5 +54,8 @@ module Kouyou
     #
     # @return [String] the node as HTML, by {Renderer::HTML}
     def to_html = Renderer::HTML.new.render(self)
+
+    # @return [String] the text without tags, like the DOM's `textContent`
+    def text_content = Renderer::Text.new.render(self)
   end
 end

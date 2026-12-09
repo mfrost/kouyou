@@ -49,6 +49,12 @@ RSpec.describe Kouyou::Node do
     end
   end
 
+  describe "#text_content" do
+    let(:children) { -> { Kouyou::HTML::H1.new["Hi, ", Kouyou::HTML::Em.new["you"]] } }
+
+    it("is the text without tags") { expect(component.text_content).to eq("Hi, you") }
+  end
+
   describe "#to_s" do
     it "doesn't render, so interpolating can't build the tree" do
       expect("Title: #{component}").not_to include("<h1>")

@@ -1,0 +1,9 @@
+<%# locals: (post:) -%>
+<%- path = "/posts/#{h post.slug}" -%>
+<article class="post-summary" id="post-<%= post.id %>">
+<h2><a href="<%= path %>"><%= h post.title %></a></h2>
+<%= byline(author: post.author, published_on: post.published_on) %>
+<p class="excerpt"><%= h post.excerpt %></p>
+<%= tag_list(tags: post.tags) %>
+<a href="<%= path %>" class="read-more" aria-label="Read more: <%= h post.title %>">Read more</a>
+</article>

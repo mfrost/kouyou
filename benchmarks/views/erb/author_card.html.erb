@@ -1,0 +1,8 @@
+<%# locals: (author:) -%>
+<aside class="author-card">
+<img src="<%= h author.avatar_url %>" alt="" width="64" height="64">
+<div>
+<p class="author-name"><a href="/authors/<%= h author.handle %>"><%= h author.name %></a></p>
+<p class="author-bio"><%= h author.bio %></p>
+</div>
+</aside>

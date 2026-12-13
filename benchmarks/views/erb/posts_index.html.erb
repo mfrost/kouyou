@@ -1,0 +1,8 @@
+<%# locals: (posts:, page:, total_pages:) -%>
+<h1>Latest posts</h1>
+<div class="post-list">
+<%- posts.each do |post| -%>
+<%= post_summary(post:) %>
+<%- end -%>
+</div>
+<%= pagination(current: page, total: total_pages, path: "/posts") %>

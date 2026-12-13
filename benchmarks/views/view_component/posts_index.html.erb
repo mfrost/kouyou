@@ -1,0 +1,5 @@
+<%= render Views::ViewComponent::Layout.new(title: "Posts", current: "/posts") do %>
+<h1>Latest posts</h1>
+<div class="post-list"><%= render Views::ViewComponent::PostSummary.with_collection(@posts) %></div>
+<%= render Views::ViewComponent::Pagination.new(current: @page, total: @total_pages, path: "/posts") %>
+<% end %>

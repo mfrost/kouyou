@@ -1,0 +1,12 @@
+<%= render Views::ViewComponent::Layout.new(title: "Posts", current: "/admin/posts") do %>
+<header class="page-header"><h1>Posts</h1><a href="/admin/posts/new" class="btn btn-primary">New post</a></header>
+<table class="table posts">
+<thead><tr>
+<% HEADINGS.each do |heading| %>
+<th scope="col"><%= heading %></th>
+<% end %>
+<th scope="col"><span class="sr-only">Actions</span></th>
+</tr></thead>
+<tbody><%= render Views::ViewComponent::PostRow.with_collection(@posts) %></tbody>
+</table>
+<% end %>

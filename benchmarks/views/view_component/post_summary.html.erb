@@ -1,0 +1,7 @@
+<article class="post-summary" id="post-<%= @post.id %>">
+<h2><a href="<%= path %>"><%= @post.title %></a></h2>
+<%= render Views::ViewComponent::Byline.new(author: @post.author, published_on: @post.published_on) %>
+<p class="excerpt"><%= @post.excerpt %></p>
+<%= render Views::ViewComponent::TagList.new(tags: @post.tags) %>
+<a href="<%= path %>" class="read-more" aria-label="Read more: <%= @post.title %>">Read more</a>
+</article>

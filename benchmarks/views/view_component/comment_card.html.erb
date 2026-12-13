@@ -1,0 +1,6 @@
+<li class="comment" id="comment-<%= @comment.id %>">
+<article>
+<header><span class="comment-author"><%= @comment.author_name %></span><time datetime="<%= @comment.posted_on.iso8601 %>"><%= @comment.posted_on.strftime("%B %-d, %Y") %></time></header>
+<p><%= @comment.body %></p>
+</article>
+</li>

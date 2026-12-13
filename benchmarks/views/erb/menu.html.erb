@@ -1,0 +1,9 @@
+<%# locals: (id:, label:, actions:) -%>
+<div data-controller="menu">
+<button type="button" class="btn btn-small" data-action="analytics#track menu#toggle" id="<%= h id %>-trigger" aria-controls="<%= h id %>" aria-expanded="false"><%= h label %></button>
+<ul id="<%= h id %>" role="menu" hidden>
+<%- actions.each do |action| -%>
+<li role="none"><a href="<%= h action.path %>" role="menuitem"><%= h action.title %></a></li>
+<%- end -%>
+</ul>
+</div>

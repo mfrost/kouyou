@@ -1,0 +1,10 @@
+<form action="/posts/<%= @post.slug %>/comments" method="post" class="comment-form" id="new-comment">
+<h3>Leave a comment</h3>
+<input type="hidden" name="authenticity_token" value="token-123">
+<%= render Views::ViewComponent::FormField.with_collection(@fields) %>
+<div class="field">
+<label for="comment_body">Comment</label>
+<textarea id="comment_body" name="comment[body]" rows="6" required><%= @body %></textarea>
+</div>
+<button type="submit" class="btn btn-primary">Post comment</button>
+</form>

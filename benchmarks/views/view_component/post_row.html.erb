@@ -1,0 +1,8 @@
+<tr id="post-<%= @post.id %>" class="post-row<% if @post.status == "draft" %> is-draft<% end %>">
+<td><a href="/admin/posts/<%= @post.id %>/edit"><%= @post.title %></a></td>
+<td><%= @post.author.name %></td>
+<td><%= render Views::ViewComponent::StatusBadge.new(status: @post.status) %></td>
+<td><time datetime="<%= @post.published_on.iso8601 %>"><%= @post.published_on.iso8601 %></time></td>
+<td class="numeric"><%= @post.comments.size %></td>
+<td class="actions"><%= render Views::ViewComponent::Menu.new(id: "post-#{@post.id}-actions", label: "Actions", actions: @post.actions) %></td>
+</tr>

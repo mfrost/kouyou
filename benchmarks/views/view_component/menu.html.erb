@@ -1,0 +1,8 @@
+<div data-controller="menu">
+<button type="button" class="btn btn-small" data-action="analytics#track menu#toggle" id="<%= @id %>-trigger" aria-controls="<%= @id %>" aria-expanded="false"><%= @label %></button>
+<ul id="<%= @id %>" role="menu" hidden>
+<% @actions.each do |action| %>
+<li role="none"><a href="<%= action.path %>" role="menuitem"><%= action.title %></a></li>
+<% end %>
+</ul>
+</div>

@@ -1,0 +1,13 @@
+<%# locals: (field:) -%>
+<%- id = "comment_#{field.name}" -%>
+<%- described_by = [("#{id}_hint" if field.hint), ("#{id}_error" if field.error)].compact -%>
+<div class="field<% if field.error %> field-error<% end %>">
+<label for="<%= id %>"><%= h field.label %></label>
+<input type="<%= h field.type %>" id="<%= id %>" name="comment[<%= h field.name %>]"<% if field.value %> value="<%= h field.value %>"<% end %><% if field.required %> required<% end %><% if field.error %> aria-invalid="true"<% end %><% unless described_by.empty? %> aria-describedby="<%= described_by.join(" ") %>"<% end %>>
+<%- if field.hint -%>
+<p id="<%= id %>_hint" class="hint"><%= h field.hint %></p>
+<%- end -%>
+<%- if field.error -%>
+<p id="<%= id %>_error" class="error"><%= h field.error %></p>
+<%- end -%>
+</div>

@@ -1,0 +1,7 @@
+<nav class="pagination" aria-label="Pagination">
+<ul>
+<% (1..@total).each do |page| %>
+<li><a href="<%= @path %>?page=<%= page %>" class="page<% if page == @current %> current<% end %>"<% if page == @current %> aria-current="page"<% end %>><%= page %></a></li>
+<% end %>
+</ul>
+</nav>

@@ -1,0 +1,17 @@
+<%# locals: (title:, current:) -%>
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title><%= h title %> - Autumn Notes</title><link rel="stylesheet" href="/blog.css"></head>
+<body>
+<header class="site-header">
+<a href="/" class="brand">Autumn Notes</a>
+<nav aria-label="Main"><ul>
+<%- [%w[Posts /posts], %w[Archive /archive], %w[About /about], %w[Admin /admin/posts]].each do |label, href| -%>
+<li><a href="<%= href %>"<% if href == current %> class="active" aria-current="page"<% end %>><%= label %></a></li>
+<%- end -%>
+</ul></nav>
+</header>
+<main id="content"><%= yield %></main>
+<footer class="site-footer"><p>Autumn Notes, 2026</p></footer>
+</body>
+</html>

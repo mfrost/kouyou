@@ -1,0 +1,5 @@
+<ul class="tags" aria-label="Tags">
+<% @tags.each do |tag| %>
+<li><a href="/tags/<%= tag.slug %>" class="tag" rel="tag"><%= tag.name %></a></li>
+<% end %>
+</ul>

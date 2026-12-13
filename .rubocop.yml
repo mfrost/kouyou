@@ -21,3 +21,9 @@ Layout/LineLength:
 Style/OneClassPerFile:
   Exclude:
     - examples/**/*
+
+# Phlex and ViewComponent document components without calling super from
+# initialize, and the benchmarks follow each library's own style.
+Lint/MissingSuper:
+  Exclude:
+    - benchmarks/views/**/*

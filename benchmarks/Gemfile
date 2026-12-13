@@ -1,0 +1,16 @@
+# frozen_string_literal: true
+
+# Kept apart from the main Gemfile so the libraries compared against stay out
+# of the development bundle.
+source "https://rubygems.org"
+
+gem "kouyou", path: ".."
+
+gem "zeitwerk" # loads each library's views, as an application would
+
+gem "benchmark-ips"
+
+gem "erb"
+gem "phlex"
+gem "railties" # ViewComponent expects Rails to be loaded
+gem "view_component"

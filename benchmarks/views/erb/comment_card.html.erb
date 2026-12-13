@@ -1,0 +1,7 @@
+<%# locals: (comment:) -%>
+<li class="comment" id="comment-<%= comment.id %>">
+<article>
+<header><span class="comment-author"><%= h comment.author_name %></span><time datetime="<%= comment.posted_on.iso8601 %>"><%= comment.posted_on.strftime("%B %-d, %Y") %></time></header>
+<p><%= h comment.body %></p>
+</article>
+</li>

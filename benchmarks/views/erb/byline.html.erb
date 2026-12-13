@@ -1,0 +1,2 @@
+<%# locals: (author:, published_on:) -%>
+<p class="byline">By <a href="/authors/<%= h author.handle %>" rel="author"><%= h author.name %></a> on <time datetime="<%= published_on.iso8601 %>"><%= published_on.strftime("%B %-d, %Y") %></time></p>

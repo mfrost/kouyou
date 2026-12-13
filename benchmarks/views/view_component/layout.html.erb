@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title><%= @title %> - Autumn Notes</title><link rel="stylesheet" href="/blog.css"></head>
+<body>
+<header class="site-header">
+<a href="/" class="brand">Autumn Notes</a>
+<nav aria-label="Main"><ul>
+<% NAV.each do |label, href| %>
+<li><a href="<%= href %>"<% if href == @current %> class="active" aria-current="page"<% end %>><%= label %></a></li>
+<% end %>
+</ul></nav>
+</header>
+<main id="content"><%= content %></main>
+<footer class="site-footer"><p>Autumn Notes, 2026</p></footer>
+</body>
+</html>

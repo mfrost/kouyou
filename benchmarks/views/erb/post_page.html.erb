@@ -1,0 +1,24 @@
+<%# locals: (post:, fields:, comment_body:) -%>
+<article class="post">
+<header class="post-header">
+<h1><%= h post.title %></h1>
+<%= byline(author: post.author, published_on: post.published_on) %>
+</header>
+<div class="post-body">
+<%- post.body.each do |paragraph| -%>
+<p><%= h paragraph %></p>
+<%- end -%>
+<pre><code class="language-ruby"><%= h post.code %></code></pre>
+</div>
+<%= tag_list(tags: post.tags) %>
+</article>
+<%= author_card(author: post.author) %>
+<section class="comments" aria-labelledby="comments-heading">
+<h2 id="comments-heading"><%= post.comments.size %> comments</h2>
+<ol class="comment-list">
+<%- post.comments.each do |comment| -%>
+<%= comment_card(comment:) %>
+<%- end -%>
+</ol>
+<%= comment_form(post:, fields:, body: comment_body) %>
+</section>

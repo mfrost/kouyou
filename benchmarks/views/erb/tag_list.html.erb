@@ -1,0 +1,6 @@
+<%# locals: (tags:) -%>
+<ul class="tags" aria-label="Tags">
+<%- tags.each do |tag| -%>
+<li><a href="/tags/<%= h tag.slug %>" class="tag" rel="tag"><%= h tag.name %></a></li>
+<%- end -%>
+</ul>

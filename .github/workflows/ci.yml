@@ -20,3 +20,27 @@ jobs:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
       - run: bundle exec rake ci
+
+  benchmarks:
+    runs-on: ubuntu-latest
+    name: Benchmarks
+    defaults:
+      run:
+        working-directory: benchmarks
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+          working-directory: benchmarks
+      - name: Check every library renders the same HTML
+        run: ruby setup.rb
+      # Shared runners are too noisy to fail a build on, so the timings are
+      # only reported in the log.
+      - name: Time each page
+        continue-on-error: true
+        run: |
+          for script in index post admin; do
+            RUBYOPT=--yjit ruby "$script.rb"
+          done
